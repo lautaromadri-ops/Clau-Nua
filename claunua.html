@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservá tu Experiencia</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ── Variables (Paleta Original) ── */
+    :root {
+      --bg-color: #e6d5c3;
+      --main-color: #a08870;
+      --white: #ffffff;
+      --border-light: rgba(160, 136, 112, 0.2); /* Variante translúcida del color principal */
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--main-color);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Noise texture overlay ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── Layout wrapper ── */
+    .page {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 0 1.25rem 4rem;
+    }
+
+    /* ── HEADER ── */
+    header {
+      width: 100%;
+      max-width: 760px;
+      padding: 3rem 0 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      animation: fadeDown 0.8s ease both;
+    }
+
+    .logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+    }
+
+    .logo-img {
+      max-width: 250px;
+      max-height: 180px;
+      object-fit: contain;
+      /* Se funde con el fondo para que no se note el corte cuadrado de la imagen */
+      mix-blend-mode: multiply; 
+    }
+
+    .divider-line {
+      width: 40px;
+      height: 1px;
+      background: var(--border-light);
+      margin-top: 1rem;
+    }
+
+    /* ── Hero title ── */
+    .hero {
+      text-align: center;
+      padding: 1rem 0 2rem;
+      animation: fadeDown 0.9s 0.1s ease both;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--main-color);
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(3rem, 8vw, 4.5rem);
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--main-color);
+      letter-spacing: -0.01em;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .hero-sub {
+      margin-top: 1.5rem;
+      font-size: 0.95rem;
+      color: var(--main-color);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      max-width: 400px;
+    }
+
+    /* ── Section wrapper ── */
+    .section {
+      width: 100%;
+      max-width: 760px;
+      margin-top: 2rem;
+      animation: fadeUp 0.9s 0.2s ease both;
+    }
+
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--main-color);
+      opacity: 0.8;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      text-align: left;
+      display: block;
+    }
+
+    /* ── Buttons: consultants ── */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.2rem;
+    }
+
+    @media (min-width: 640px) {
+      .btn-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .btn-consultant {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 1.5rem;
+      background: var(--white);
+      border-radius: 12px;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--main-color);
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+      min-height: 130px;
+      box-shadow: 0 10px 30px rgba(160, 136, 112, 0.05);
+      border: 1px solid rgba(255,255,255,0.5);
+    }
+
+    .btn-consultant:hover {
+      transform: translateY(-4px);
+      background: var(--main-color);
+      color: var(--white);
+      box-shadow: 0 15px 35px rgba(160, 136, 112, 0.2);
+      border-color: var(--main-color);
+    }
+
+    .btn-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+    }
+
+    .btn-tag {
+      font-size: 0.55rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-weight: 600;
+      line-height: 1.4;
+      max-width: 120px;
+      opacity: 0.8;
+    }
+
+    .btn-arrow {
+      position: absolute;
+      bottom: 1.2rem;
+      right: 1.2rem;
+      width: 28px; height: 28px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .btn-consultant:hover .btn-arrow {
+      background: var(--white);
+      color: var(--main-color);
+      transform: rotate(45deg);
+    }
+
+    /* ── Separator ── */
+    .sep {
+      width: 100%;
+      max-width: 760px;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+      margin-bottom: 1.5rem;
+      animation: fadeUp 0.9s 0.35s ease both;
+    }
+
+    .sep-line { flex: 1; height: 1px; background: var(--border-light); }
+
+    .sep-text {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--main-color);
+      opacity: 0.8;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* ── Button: self-schedule ── */
+    .section-schedule {
+      width: 100%;
+      max-width: 760px;
+      animation: fadeUp 0.9s 0.4s ease both;
+    }
+
+    .btn-schedule {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 2rem 2.5rem;
+      background: var(--main-color);
+      border: 2px solid var(--main-color);
+      border-radius: 16px;
+      cursor: pointer;
+      text-decoration: none;
+      color: var(--white);
+      transition: all 0.3s cubic-bezier(.34,1.56,.64,1);
+      box-shadow: 0 10px 30px rgba(160, 136, 112, 0.2);
+    }
+
+    .btn-schedule:hover {
+      transform: translateY(-4px);
+      background: var(--white);
+      color: var(--main-color);
+      box-shadow: 0 20px 50px rgba(160, 136, 112, 0.3);
+    }
+
+    .btn-schedule-text {
+      text-align: left;
+    }
+
+    .btn-schedule-eyebrow {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 0.6rem;
+      font-weight: 600;
+    }
+
+    .btn-schedule-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-schedule-icon {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      border: 1px solid currentColor;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.3s ease;
+    }
+
+    .btn-schedule:hover .btn-schedule-icon {
+      background: var(--main-color);
+      color: var(--white);
+    }
+
+    /* ── Footer note ── */
+    .footer-note {
+      margin-top: 4rem;
+      font-size: 0.75rem;
+      color: var(--main-color);
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-align: center;
+      animation: fadeUp 0.9s 0.5s ease both;
+      opacity: 0.8;
+    }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(160, 136, 112, 0.6);
+      backdrop-filter: blur(8px);
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--bg-color);
+      border-radius: 24px 24px 16px 16px;
+      width: 100%;
+      max-width: 480px;
+      padding: 2rem 1.8rem 2rem;
+      transform: translateY(40px);
+      transition: transform 0.35s cubic-bezier(.34,1.4,.64,1);
+      position: relative;
+      border: 2px solid var(--white);
+      box-shadow: 0 -10px 40px rgba(0,0,0,0.1);
+    }
+
+    .modal-overlay.open .modal {
+      transform: translateY(0);
+    }
+
+    .modal-handle {
+      width: 40px; height: 5px;
+      background: var(--white);
+      border-radius: 3px;
+      margin: 0 auto 1.6rem;
+    }
+
+    .modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      font-weight: 600;
+      color: var(--main-color);
+      margin-bottom: 0.5rem;
+    }
+
+    .modal-sub {
+      font-size: 0.95rem;
+      color: var(--white);
+      background: var(--main-color);
+      padding: 14px;
+      border-radius: 12px;
+      line-height: 1.6;
+      margin-bottom: 1.8rem;
+      margin-top: 1rem;
+      font-weight: 500;
+    }
+
+    .modal-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      width: 100%;
+      padding: 1.2rem 1.5rem;
+      background: var(--white);
+      color: var(--main-color);
+      border: 2px solid var(--main-color);
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .modal-btn:hover {
+      background: var(--main-color);
+      color: var(--white);
+      border-color: var(--white);
+      transform: translateY(-2px);
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 1.5rem; right: 1.5rem;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: var(--white);
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      color: var(--main-color);
+    }
+
+    .modal-close:hover {
+      background: var(--main-color);
+      color: var(--white);
+    }
+
+    /* ── Keyframes ── */
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-15px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(15px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="page">
+
+    <!-- ── HEADER ── -->
+    <header>
+      <div class="logo">
+        <img src="LogoClau.jpeg" alt="Clau Núa Logo" class="logo-img">
+      </div>
+      <div class="divider-line" aria-hidden="true"></div>
+    </header>
+
+    <!-- ── HERO ── -->
+    <div class="hero">
+      <p class="hero-eyebrow">Bienvenida</p>
+      <h1 class="hero-title">Reservá tu<br><em>Experiencia</em></h1>
+      <p class="hero-sub">Elegí con quién querés hablar o coordiná tu turno directamente.</p>
+    </div>
+
+    <!-- ── SECCIÓN TURNOS DIRECTOS ── -->
+    <section class="section" aria-label="Turnos con el equipo">
+      <p class="section-label">Hablá con nosotras</p>
+
+      <div class="btn-grid">
+
+        <!-- TURNO CON CLAU -->
+        <a href="https://wa.me/5491133161764?text=Hola%20Clau%2C%20me%20gustaria%20sacar%20turno%20con%20vos" target="_blank" rel="noopener noreferrer" class="btn-consultant">
+          <div class="btn-name">Clau</div>
+          <div class="btn-tag">WhatsApp • Reserva directa</div>
+          <div class="btn-arrow" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3 9L9 3M9 3H4.5M9 3V7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- TURNO CON ELI -->
+        <a href="https://wa.me/5491133161764?text=Hola%20Clau%2C%20me%20gustaria%20sacar%20turno%20con%20Eli" target="_blank" rel="noopener noreferrer" class="btn-consultant">
+          <div class="btn-name">Eli</div>
+          <div class="btn-tag">WhatsApp • Reserva directa</div>
+          <div class="btn-arrow" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3 9L9 3M9 3H4.5M9 3V7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </a>
+
+        <!-- TURNO CON GABY -->
+        <a href="https://wa.me/5491133161764?text=Hola%20Clau%2C%20me%20gustaria%20sacar%20turno%20con%20Gaby" target="_blank" rel="noopener noreferrer" class="btn-consultant">
+          <div class="btn-name">Gaby</div>
+          <div class="btn-tag">WhatsApp • Reserva directa</div>
+          <div class="btn-arrow" aria-hidden="true">
+            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M3 9L9 3M9 3H4.5M9 3V7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </a>
+
+      </div>
+    </section>
+
+    <!-- ── SEPARADOR ── -->
+    <div class="sep" aria-hidden="true">
+      <div class="sep-line"></div>
+      <span class="sep-text">o si preferís</span>
+      <div class="sep-line"></div>
+    </div>
+
+    <!-- ── SECCIÓN AGENDA AUTÓNOMA ── -->
+    <section class="section-schedule" aria-label="Agenda autónoma">
+      <button class="btn-schedule" onclick="openModal()" aria-haspopup="dialog" aria-label="Agenda tu turno de forma autónoma">
+        <div class="btn-schedule-text">
+          <div class="btn-schedule-eyebrow">Disponibilidad en tiempo real</div>
+          <div class="btn-schedule-title">Agenda tu turno</div>
+        </div>
+        <div class="btn-schedule-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+        </div>
+      </button>
+    </section>
+
+    <!-- ── FOOTER NOTE ── -->
+    <p class="footer-note">Respondemos a la brevedad &nbsp;·&nbsp; Todos los horarios en hora local</p>
+
+  </div>
+
+  <!-- ── MODAL ── -->
+  <div class="modal-overlay" id="scheduleModal" role="dialog" aria-modal="true" aria-labelledby="modal-title" onclick="closeModalOnOverlay(event)">
+    <div class="modal">
+      <div class="modal-handle" aria-hidden="true"></div>
+
+      <button class="modal-close" onclick="closeModal()" aria-label="Cerrar">
+        <svg width="14" height="14" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M1 1L11 11M11 1L1 11" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <h2 class="modal-title" id="modal-title">Elegí tu horario</h2>
+      <p class="modal-sub">
+        Accedé al calendario y seleccioná el día y turno que mejor te quede.
+        100% online, sin esperas.
+      </p>
+
+      <a href="https://calendly.com/claunuapeluqueria/claupeluqueria" target="_blank" rel="noopener noreferrer" class="modal-btn" onclick="closeModal()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+          <line x1="16" y1="2" x2="16" y2="6"></line>
+          <line x1="8" y1="2" x2="8" y2="6"></line>
+          <line x1="3" y1="10" x2="21" y2="10"></line>
+        </svg>
+        Abrir calendario
+      </a>
+
+    </div>
+  </div>
+
+  <script>
+    const modal = document.getElementById('scheduleModal');
+
+    function openModal() {
+      modal.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      modal.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    function closeModalOnOverlay(e) {
+      if (e.target === modal) closeModal();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModal();
+    });
+  </script>
+
+</body>
+</html>
